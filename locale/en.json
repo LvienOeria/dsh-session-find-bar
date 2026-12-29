@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session find bar",
+    "description": "Press Ctrl+F (Cmd+F on macOS) in a conversation, or click the search icon in the session header, to open a compact frosted-glass find bar. It searches only the current session's user prompts and assistant replies (not thinking, tool calls, tool results, or titles) through DSH's local full-text index, reports each matching place (a prompt or a turn's whole answer, with every occurrence inside highlighted together), and jumps through them with scroll-and-highlight: no model calls and no external network requests, only read-only calls to this Host's own Remote methods. Enter and Shift+Enter move through matches, Esc closes the bar. Drag the bar by its left grip to move it; double-click the grip to return to the top-right anchor. The bar follows the DSH light or dark theme."
+  }
+}

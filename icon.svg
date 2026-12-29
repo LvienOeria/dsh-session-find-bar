@@ -1,0 +1,13 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="session-find-bar-ink" x1="6" y1="5" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6D8DFF"/>
+      <stop offset="1" stop-color="#3557E0"/>
+    </linearGradient>
+  </defs>
+  <path d="M9 4.5H21.5C23.7091 4.5 25.5 6.29086 25.5 8.5V15C25.5 17.2091 23.7091 19 21.5 19H13.5L9 23.5V19.2C6.9 18.9 5.5 17 5.5 14.8V8.5C5.5 6.29086 6.79086 4.5 9 4.5Z" stroke="url(#session-find-bar-ink)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M10.4 9.6H20.6" stroke="#6D8DFF" stroke-width="2" stroke-linecap="round"/>
+  <path d="M10.4 13.4H17" stroke="#6D8DFF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="26" cy="24.2" r="4.6" stroke="url(#session-find-bar-ink)" stroke-width="2.4"/>
+  <path d="M29.5 27.7L32.7 31.1" stroke="#3557E0" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
