@@ -1,93 +1,95 @@
-# dsh-session-find-bar
+# dsh-session-find-bar（会话内查找）
 
 [![GitHub release](https://img.shields.io/github/v/release/LvienOeria/dsh-session-find-bar?style=flat-square&color=4c6ef5&label=release)](https://github.com/LvienOeria/dsh-session-find-bar/releases)
 [![License](https://img.shields.io/github/license/LvienOeria/dsh-session-find-bar?style=flat-square&color=4c6ef5)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%5E0.4.0--rc.2-4c6ef5?style=flat-square)](#compatibility)
+[![DSH](https://img.shields.io/badge/DSH-%5E0.4.0--rc.2-4c6ef5?style=flat-square)](#兼容性)
 
-A minimal **Ctrl+F find bar for the conversation you are reading in [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH)**. It searches the current session through DSH's local full-text index — no model calls, no external network requests, no extra tokens.
+[English](./README.en.md)
 
-## Install with DSH (copy this to your DSH agent)
+给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）补上**极简的对话内 Ctrl+F 查找条**。它只查当前会话，走 DSH 本机全文索引——不调用模型、不发外部网络请求、不花额外 token。
 
-Copy the prompt below into a DSH conversation. DSH will install the plugin from GitHub and report back:
+## 用 DSH 帮你安装（推荐）
+
+复制下面这段话，粘贴给任意一个支持工具调用的 DSH 对话，让它帮你装好并告诉你结果：
 
 ```text
-Please install the DSH plugin dsh-session-find-bar — a minimal Ctrl+F find bar for the current conversation that searches only user prompts and assistant replies.
-Repository: https://github.com/LvienOeria/dsh-session-find-bar (the repository root is a complete DSH bundle: no runtime dependencies, no build step; install from the default main branch).
-1. Install it from that GitHub address with your plugin manager, or run: dsh plugin --profile <your profile> add github:LvienOeria/dsh-session-find-bar
-2. Make sure the bundle is enabled (title: "Session find bar" / 会话内查找); restart DSH or refresh the page if it does not hot-reload.
-3. Tell me the result and how to use it (Ctrl+F or the search icon in the session header). If it fails, include the error message.
+请帮我安装 DSH 插件 dsh-session-find-bar——一个极简的会话内 Ctrl+F 查找条，只搜索用户提问和助手回复正文。
+仓库：https://github.com/LvienOeria/dsh-session-find-bar（仓库根目录就是完整的 DSH bundle，没有运行时依赖、不需要构建；从默认分支 main 安装即可）。
+1. 用插件管理器从这个 GitHub 地址安装，或执行：dsh plugin --profile <你的 profile> add github:LvienOeria/dsh-session-find-bar
+2. 确认这个 bundle 已经启用（名称「会话内查找」/ Session find bar）；如果界面没有热重载，请重启 DSH 或刷新页面。
+3. 安装完后告诉我结果和怎么用（按 Ctrl+F，或点会话顶栏的搜索图标）。如果失败，请把错误信息发给我。
 ```
 
-Prefer a Chinese prompt? Use the one in [README.zh.md](./README.zh.md#用-dsh-帮你安装推荐). Manual steps are under [Installation](#installation).
+想用英文提示词的话，[README.en.md](./README.en.md#install-with-dsh-copy-this-to-your-dsh-agent) 里有一份。手动安装步骤见下方[安装](#安装)。
 
-## Why
+## 为什么需要
 
-DSH's desktop shell has no browser-style find bar for the conversation, and `Ctrl+F` only means "find in file" inside code viewers. This plugin brings the missing gesture back in the smallest form that works.
+DSH 桌面端没有浏览器那种对话页查找条，`Ctrl+F` 只在代码查看器里代表“文件内查找”。这个插件用最小的交互形态把这件事补回来。
 
-## Usage
+## 用法
 
-| Action | Result |
+| 操作 | 效果 |
 |---|---|
-| `Ctrl+F` (macOS `Cmd+F`) | Open the find bar and focus its input. Pressing it again while the bar is open selects the current text. |
-| Type a query | After a short debounce, the current session is searched through the local index. It starts at the newest match in the returned page (usually near the bottom you are reading), scrolls it into view, and highlights the query terms. |
-| `Enter` / `Shift+Enter` | Jump to the next / previous match, wrapping around. |
-| `Esc` | Close the bar, clear highlights, and return focus. |
-| Search icon in the session header | Same as `Ctrl+F`, for discoverability. |
-| Drag the grip on the bar's left edge | Move the bar anywhere inside the window. The position is remembered across openings and reloads. |
-| Double-click the grip | Return the bar to its default top-right anchor below the conversation header. |
+| `Ctrl+F`（macOS `Cmd+F`） | 打开查找条并聚焦输入框；查找条已打开时再按会全选当前文字。 |
+| 输入关键词 | 短暂防抖后经本机索引检索当前会话，并先跳到返回页里最新一处命中（通常就在你正在读的底部附近），滚动到视野内并给关键词染色。 |
+| `Enter` / `Shift+Enter` | 下一处 / 上一处，循环切换。 |
+| `Esc` | 关闭查找条、清除高亮并恢复焦点。 |
+| 会话顶栏的搜索图标 | 与 `Ctrl+F` 相同，方便发现。 |
+| 按住查找条左侧的握柄拖动 | 把查找条移到窗口内任意位置；位置会在再次打开和刷新后记住。 |
+| 双击握柄 | 让查找条回到会话顶栏下方、右上角的默认位置。 |
 
-The bar shows `current / total` counting matching **places**: each user prompt is one place, and all assistant reply text inside one turn is one place. An assistant turn can contain several assistant messages (intermediate narration between tool calls plus the final answer) that the Chat renders as one continuous answer; they count once, and every occurrence of the query across them is highlighted together. A trailing `+` appears only when a safety ceiling (5,000 matches or 600 index pages for one query) is reached.
+状态显示 `当前 / 总数`，总数按**位置**计：每条用户提问算一处，同一轮里助手的全部回答文字算一处。一轮助手工作可能产生多条助手消息（工具调用之间的中间说明加上最终回答），Chat 会把它们连成一篇回答显示，因此只计一处，这段文字里所有命中词一起高亮。只有达到单次查询的安全上限（5,000 条或 600 个索引页）时，后面才会出现 `+`。
 
-The bar is a translucent frosted-glass capsule with a soft shadow and no hard outlines or flash borders. It uses DSH theme tokens (so it follows the DSH light/dark theme, which follows the system by default), and adds a platform blur/saturation backdrop filter where supported.
+查找条是半透明磨砂玻璃胶囊，带柔和阴影，不使用硬描边或闪烁边框；颜色取自 DSH 主题变量（因此跟随 DSH 的浅色/深色主题，默认随系统切换），并在支持的平台上叠加背景模糊与饱和度。
 
-## What is searched
+## 搜什么
 
-The bar asks DSH's local session full-text index (`ctx.sessionSearch.searchSession`) for matches in the **current session only**, restricted to the text the conversation actually shows:
+查找条通过 DSH 的本地会话全文索引（`ctx.sessionSearch.searchSession`）只在**当前会话**里检索对话中真正显示出来的文字：
 
-- user prompts,
-- assistant replies.
+- 用户提问；
+- 助手回复。
 
-**Not searched:** assistant thinking, tool calls and tool results, and session titles. Thinking and tool activity live in collapsed or summarized cards with no guaranteed visible text to highlight (and titles have no conversation position to scroll to), so the find bar deliberately searches only the visible question-and-answer text.
+**不检索**：助手思考内容、工具调用、工具结果和会话标题。思考和工具活动位于折叠或摘要卡片里，不保证有可见文字可以高亮（标题也没有可滚动到的对话位置），所以查找范围刻意限定在可见的问答正文。
 
-Nothing is sent to a model or to an external network: the browser calls two read-only Host methods, `sessionFind/search` and `sessionFind/locate`, over DSH's own Remote channel. The Host only reads the local search index and the local session log.
+所有内容都留在本机：浏览器只通过 DSH 自己的 Remote 通道调用两个只读 Host 方法 `sessionFind/search`、`sessionFind/locate`，Host 只读本地索引和本地会话日志，不把内容发给模型或网络。
 
-**Highlights cover only visible message text, in the right place.** A result is a visible place: one user prompt, or one turn's assistant answer text. A single assistant turn can emit several assistant messages (intermediate narration between tool calls and the final answer); the Chat renders them as one continuous answer, so they are grouped as one hit and every matching occurrence across those blocks is highlighted together. Each indexed event is mapped to its own DOM block by exact node key — an assistant message by its `(turn, step)` key, a prompt by its message id — so the group never drifts onto a neighbouring reply. Within those blocks, only the rendered prompt/answer text is highlighted: reasoning rows (the “Thinking…” preview and its expanded body), context-injection rows, and tool rows are explicitly excluded, so a query that also appears in the model's thinking is never marked there.
+**高亮只落在可见的消息正文上，而且对准正确的位置。** 一条结果对应一个可见位置：一条用户提问，或同一轮里助手的全部回答文字。一轮助手工作可能发出多条助手消息（工具调用之间的中间说明加上最终回答），Chat 会把它们连续显示成一篇回答，所以它们合并为一条结果，这段文字里的所有命中词一起高亮。每个索引事件都用精确节点键映射到自己的 DOM 块——助手消息用 `(turn, step)` 键，提问用消息 id——这样合并后的结果不会漂到相邻回复上。在这些块内部，只高亮渲染出来的提问/回复正文：思考行（“思考…”预览及其展开内容）、上下文注入行、工具行都被明确排除——所以即使某个词也出现在模型思考里，也绝不会被染上高亮。
 
-## Behavior and limits
+## 行为与限制
 
-- **Local index required.** If the deployment has no enabled `sessionSearch` service, the bar reports that the local index is unavailable instead of falling back to a slower scan.
-- **All matches, not just one page.** The provider caps one query page at its configured `maxLimit` (100 by default). The plugin transparently requests more pages by splitting the event-sequence range wherever a page reports more, so the count covers every match the local index holds and every match is navigable. Results are ordered by conversation position. Safety ceilings of 5,000 matches (and 600 index pages) per query prevent pathological queries from freezing the UI; only then does a `+` mark truncation.
-- **Older history loads on demand.** Jumping to an old match asks the conversation to page history through that event (`loadThrough`); a long session can take a moment. Only content the conversation actually renders can be scrolled to — a match in history hidden from the transcript (for example, replaced content) reports that it could not be located.
-- **Chat view only.** The binding works while the main panel shows a conversation. The session header is shared by conversation views, but only the Chat view has rendered message blocks to scroll to: on Trajectory or another view the bar says that find is available only in the chat view and returns no matches. `Ctrl+F` inside a code viewer stays with the code viewer's own find; while a dialog or menu is open the shortcut does nothing.
-- **Folded assistant content is revealed best-effort.** The plugin expands `hidden="until-found"` ancestors of a target block before scrolling, so a match in a folded assistant block can still be shown; how much is visible depends on DSH's own display modes.
+- **依赖本机索引**：部署里没有可用的 `sessionSearch` 服务时，查找条会提示本机索引不可用，不会退化成更慢的全文扫描。
+- **全部命中，不止一页**：提供方把单页限制在配置的 `maxLimit`（默认 100）。插件在某一页提示还有更多时，自动按事件序号范围二分继续取，直到把本机索引里的命中取全，所以总数覆盖全部命中，每一条都可以跳转。结果按对话位置（事件序号）排列。单次查询设 5,000 条、600 个索引页的安全上限，避免极端查询卡住界面；只有达到上限时计数后才出现 `+`。
+- **早期历史按需加载**：跳到旧命中会让对话通过 `loadThrough` 翻页到该事件，长会话会先显示“正在加载历史…”。只有对话实际渲染出来的内容才能滚动定位；已被替换、不在转写里的命中会提示“这一条暂时无法定位”。
+- **仅 Chat 视图**：只在主面板处于对话页时响应。会话顶栏被各对话视图共用，但只有对话（Chat）视图有可滚动的消息块；在 Trajectory 等其他视图里，查找条会提示“仅对话视图可用”，不返回结果。焦点在代码查看器里时 `Ctrl+F` 仍归代码查看器；有对话框或菜单打开时快捷键不生效。
+- **折叠内容尽力展开**：滚动前会展开目标块 `hidden="until-found"` 的祖先，折叠起来的助手内容里的命中也能显示；具体显示多少仍取决于 DSH 自身的展示模式。
 
-## Installation
+## 安装
 
-> **Recommended:** copy the prompt from [Install with DSH](#install-with-dsh-copy-this-to-your-dsh-agent) and let your DSH agent do the steps below. The manual ways are here for reference.
+> **推荐：**把上面「用 DSH 帮你安装」里的那段话复制给 DSH agent，让它替你完成下面的步骤；下面的手动方式留作参考。
 
-**From GitHub (current):** install this repository as a profile bundle, for example with the DSH CLI:
+**从 GitHub 安装（当前方式）**：把这个仓库作为 profile bundle 安装，例如用 DSH CLI：
 
 ```sh
 dsh plugin --profile desktop add github:LvienOeria/dsh-session-find-bar
 ```
 
-or, in **Plugins → Add plugin**, use the repository address `https://github.com/LvienOeria/dsh-session-find-bar` (or its `/tarball/main` URL). Restart DSH if your setup does not hot-reload a newly added bundle.
+或者在**插件 → 添加插件**里填仓库地址 `https://github.com/LvienOeria/dsh-session-find-bar`（或它的 `/tarball/main` 地址）。如果新加的 bundle 没有热重载，请重启一次 DSH。
 
-From a local checkout, use **Plugins → Add plugin** with the absolute path of this directory.
+本地目录安装：**插件 → 添加插件** 里填这个目录的绝对路径。
 
-Once the package is published to npm, the plugin manager entry `dsh-session-find-bar` (and `dsh plugin --profile desktop add dsh-session-find-bar`) becomes available too. The plugin has no runtime dependencies and no build step.
+等这个包发布到 npm 后，插件管理器里直接输入 `dsh-session-find-bar`（或 `dsh plugin --profile desktop add dsh-session-find-bar`）也可以。插件没有运行时依赖、没有构建步骤。
 
-The source lives at <https://github.com/LvienOeria/dsh-session-find-bar>; repository layout: `index.js` (Host Remote), `client.js` (browser bundle), `cordis.patch.yml` (bundle row), `locale/`, `icon.svg`, `README*.md`.
+源码仓库：<https://github.com/LvienOeria/dsh-session-find-bar>；目录结构：`index.js`（Host Remote）、`client.js`（浏览器端）、`cordis.patch.yml`（bundle 行）、`locale/`、`icon.svg`、`README*.md`。
 
-## Compatibility
+## 兼容性
 
-- DSH `^0.4.0-rc.2` (declared in `engines.dsh`), Desktop and Web.
-- No third-party runtime dependencies. Ships as plain JavaScript: `index.js` (Host Remote) and `client.js` (browser bundle).
+- DSH `^0.4.0-rc.2`（写在 `engines.dsh`），Desktop 与 Web 均可用。
+- 无第三方运行时依赖、无构建步骤：纯 JavaScript，`index.js` 是 Host Remote，`client.js` 是浏览器端。
 
-## Privacy
+## 隐私
 
-All search and event reads stay on the Host that already stores your sessions. The plugin does not create accounts, telemetry, or remote requests.
+检索与事件读取都发生在原本就保存会话的 Host 本机。插件不创建账号、不收集遥测、不发起外部请求。
 
-## License
+## 许可证
 
-MIT — see [LICENSE](./LICENSE).
+MIT，见 [LICENSE](./LICENSE)。
