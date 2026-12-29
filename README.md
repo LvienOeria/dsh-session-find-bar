@@ -1,6 +1,24 @@
 # dsh-session-find-bar
 
+[![GitHub release](https://img.shields.io/github/v/release/LvienOeria/dsh-session-find-bar?style=flat-square&color=4c6ef5&label=release)](https://github.com/LvienOeria/dsh-session-find-bar/releases)
+[![License](https://img.shields.io/github/license/LvienOeria/dsh-session-find-bar?style=flat-square&color=4c6ef5)](LICENSE)
+[![DSH](https://img.shields.io/badge/DSH-%5E0.4.0--rc.2-4c6ef5?style=flat-square)](#compatibility)
+
 A minimal **Ctrl+F find bar for the conversation you are reading in [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH)**. It searches the current session through DSH's local full-text index — no model calls, no external network requests, no extra tokens.
+
+## Install with DSH (copy this to your DSH agent)
+
+Copy the prompt below into a DSH conversation. DSH will install the plugin from GitHub and report back:
+
+```text
+Please install the DSH plugin dsh-session-find-bar — a minimal Ctrl+F find bar for the current conversation that searches only user prompts and assistant replies.
+Repository: https://github.com/LvienOeria/dsh-session-find-bar (the repository root is a complete DSH bundle: no runtime dependencies, no build step; install from the default main branch).
+1. Install it from that GitHub address with your plugin manager, or run: dsh plugin --profile <your profile> add github:LvienOeria/dsh-session-find-bar
+2. Make sure the bundle is enabled (title: "Session find bar" / 会话内查找); restart DSH or refresh the page if it does not hot-reload.
+3. Tell me the result and how to use it (Ctrl+F or the search icon in the session header). If it fails, include the error message.
+```
+
+Prefer a Chinese prompt? Use the one in [README.zh.md](./README.zh.md#用-dsh-帮你安装推荐). Manual steps are under [Installation](#installation).
 
 ## Why
 
@@ -44,6 +62,8 @@ Nothing is sent to a model or to an external network: the browser calls two read
 - **Folded assistant content is revealed best-effort.** The plugin expands `hidden="until-found"` ancestors of a target block before scrolling, so a match in a folded assistant block can still be shown; how much is visible depends on DSH's own display modes.
 
 ## Installation
+
+> **Recommended:** copy the prompt from [Install with DSH](#install-with-dsh-copy-this-to-your-dsh-agent) and let your DSH agent do the steps below. The manual ways are here for reference.
 
 **From GitHub (current):** install this repository as a profile bundle, for example with the DSH CLI:
 

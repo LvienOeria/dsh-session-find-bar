@@ -1,6 +1,24 @@
 # dsh-session-find-bar（会话内查找）
 
+[![GitHub release](https://img.shields.io/github/v/release/LvienOeria/dsh-session-find-bar?style=flat-square&color=4c6ef5&label=release)](https://github.com/LvienOeria/dsh-session-find-bar/releases)
+[![License](https://img.shields.io/github/license/LvienOeria/dsh-session-find-bar?style=flat-square&color=4c6ef5)](LICENSE)
+[![DSH](https://img.shields.io/badge/DSH-%5E0.4.0--rc.2-4c6ef5?style=flat-square)](#兼容性)
+
 给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）补上**极简的对话内 Ctrl+F 查找条**。它只查当前会话，走 DSH 本机全文索引——不调用模型、不发外部网络请求、不花额外 token。
+
+## 用 DSH 帮你安装（推荐）
+
+复制下面这段话，粘贴给任意一个支持工具调用的 DSH 对话，让它帮你装好并告诉你结果：
+
+```text
+请帮我安装 DSH 插件 dsh-session-find-bar——一个极简的会话内 Ctrl+F 查找条，只搜索用户提问和助手回复正文。
+仓库：https://github.com/LvienOeria/dsh-session-find-bar（仓库根目录就是完整的 DSH bundle，没有运行时依赖、不需要构建；从默认分支 main 安装即可）。
+1. 用插件管理器从这个 GitHub 地址安装，或执行：dsh plugin --profile <你的 profile> add github:LvienOeria/dsh-session-find-bar
+2. 确认这个 bundle 已经启用（名称「会话内查找」/ Session find bar）；如果界面没有热重载，请重启 DSH 或刷新页面。
+3. 安装完后告诉我结果和怎么用（按 Ctrl+F，或点会话顶栏的搜索图标）。如果失败，请把错误信息发给我。
+```
+
+想用英文提示词的话，[README.md](./README.md#install-with-dsh-copy-this-to-your-dsh-agent) 里有一份。手动安装步骤见下方[安装](#安装)。
 
 ## 为什么需要
 
@@ -44,6 +62,8 @@ DSH 桌面端没有浏览器那种对话页查找条，`Ctrl+F` 只在代码查�
 - **折叠内容尽力展开**：滚动前会展开目标块 `hidden="until-found"` 的祖先，折叠起来的助手内容里的命中也能显示；具体显示多少仍取决于 DSH 自身的展示模式。
 
 ## 安装
+
+> **推荐：**把上面「用 DSH 帮你安装」里的那段话复制给 DSH agent，让它替你完成下面的步骤；下面的手动方式留作参考。
 
 **从 GitHub 安装（当前方式）**：把这个仓库作为 profile bundle 安装，例如用 DSH CLI：
 
